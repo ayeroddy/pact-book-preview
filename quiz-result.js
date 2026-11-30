@@ -113,8 +113,9 @@
       document.querySelectorAll('.qr-score, .qr-bar, .qr-bands').forEach(el => { el.hidden = true; });
       document.querySelector('.qr-note').textContent = 'Your Safety Account score and your silence are saved on the device where you took the quiz. Your pattern is below.';
     }
+    // The call page names the silence in the video heading right under this line, so the line stays short there.
     const line = (first ? first + ', your' : 'Your') + ' family is in ' + pName.replace(/^The /, 'the ') + ' pattern' +
-      (S ? ', with ' + S.name + '.' : '.');
+      (S && !CALL ? ', with ' + S.name + '.' : '.');
     text('qr-line', line);
     text('qr-what', pron(P.what, who) + ' ' + pron(P.hope, who));
     document.querySelectorAll('.qr-pn').forEach(el => { el.textContent = pName; });
