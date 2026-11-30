@@ -80,6 +80,8 @@
 
   const BAND_LABEL = { overdrawn: 'Overdrawn', 'running-low': 'Running Low', rebuilding: 'Rebuilding', steady: 'Steady' };
   const PAGE_PATTERN = PATTERNS[window.QUIZ_PATTERN] ? window.QUIZ_PATTERN : null;
+  // call-<slug>.html (v2: video + Clarity Call, no book) sets window.QUIZ_PAGE = 'call'.
+  const CALL = window.QUIZ_PAGE === 'call';
 
   function carry() {
     const out = new URLSearchParams();
@@ -120,13 +122,15 @@
     if (S) {
       text('qr-silname', S.name.replace(/^a /, ''));
       text('qr-silwhat', pron(S.what, who));
-      text('qr-silask', pron(S.ask, who));
+      text('qr-silask', CALL ? pron(S.ask, who).replace('the slowest ground in the book', 'the slowest ground of the three') : pron(S.ask, who));
       text('qr-siltime', pron(S.time, who));
     } else {
       document.getElementById('qr-silname').closest('.qr-sec').hidden = true;
     }
     if (d && d.track === 'strained') strainedMode(d, who, S);
     document.getElementById('qr').hidden = false;
+    // The call page picks its video (pattern + silence + hook) and prefills its application from this.
+    document.dispatchEvent(new CustomEvent('quiz-result', { detail: { data: d, pattern: pName, silence: S ? S.name : null } }));
   }
 
   // Still talking, but tense: the live training fits them, not the book. Same diagnosis on
@@ -137,7 +141,11 @@
     const rec = document.createElement('p');
     rec.className = 'qr-rec';
     rec.innerHTML = pron('You still talk to {them}, and that changes the first step. Your silence is <b>' + silName + '</b>, which means the door is open. The fastest help is <b>Catherine\u2019s free live training</b>: how to step out of the manager\u2019s chair before a strained silence hardens into a closed one. Save your seat below.', who);
-    const cta = document.getElementById('qr-cta');
+    let cta = document.getElementById('qr-cta');
+    if (!cta) { // the call page has no book button in the card: add the training button after the diagnosis
+      cta = document.createElement('a'); cta.className = 'qr-btn'; cta.id = 'qr-cta';
+      document.getElementById('qr-what').after(cta);
+    }
     cta.before(rec);
     cta.href = THRIVE;
     cta.innerHTML = '<span>Save my seat at Catherine\u2019s free live training<small>Free \u00b7 live on Zoom \u00b7 spouses welcome</small></span>';

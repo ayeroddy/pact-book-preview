@@ -407,14 +407,17 @@ async function submitGate(e){
 
   const res = QuizScore.score(state.answers);
   const r = (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
-  const result = { r, first:fname, who:res.who, track:res.track, pattern:res.pattern, silence:res.silence,
+  // Result-video hook (v2 call page): H1/H2 are two openings of the same video, split 50/50 and tagged quiz-hook-h1/h2.
+  const hook = Math.random() < 0.5 ? 'H1' : 'H2';
+  // email/phone stay on this device only (never in a URL): the call page prefills its application with them.
+  const result = { r, first:fname, email, phone:$('g-phone').value.trim(), hook, who:res.who, track:res.track, pattern:res.pattern, silence:res.silence,
     safety:res.safety, band:res.band, goal:state.answers.goal || '', ts:Date.now() };
   try{ localStorage.setItem('wh_quiz', JSON.stringify(result)); }catch(err){}
 
   if (window.LIVE){
     const payload = { r, first_name:fname, email, phone:$('g-phone').value.trim() || undefined, sms_consent:$('g-sms').checked,
       src:SRC, who:res.who, track:res.track, pattern:res.pattern.name, silence:res.silence, safety:res.safety,
-      band:res.band ? res.band.label : null, fields:res.fields,
+      band:res.band ? res.band.label : null, fields:res.fields, hook,
       utm: Object.fromEntries([...QS].filter(([k])=>/^utm_/i.test(k))) };
     // Fail-open: the lead call gets ~2.5s, then the result shows regardless.
     const ctl = new AbortController(); const timer = setTimeout(()=>ctl.abort(), 2500);
@@ -424,8 +427,9 @@ async function submitGate(e){
     try{ navigator.sendBeacon(API+'/pv','quiz-gate'); }catch(err){}
   }
   // One page per pattern (silence-<slug>.html); score, silence and name come from storage, never the URL.
+  // ?to=call previews the v2 result page (call-<slug>.html: video + Clarity Call) while it is in draft.
   const p = carry(); p.set('r', r);
-  location.href = 'silence-' + res.pattern.slug + '.html?' + p.toString();
+  location.href = (QS.get('to') === 'call' ? 'call-' : 'silence-') + res.pattern.slug + '.html?' + p.toString();
   return false;
 }
 
