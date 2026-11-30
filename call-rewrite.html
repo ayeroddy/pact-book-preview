@@ -295,6 +295,8 @@ document.head.appendChild(s);
   .qv-paused{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:2;background:rgba(0,0,0,.35)}
   .qv-paused span{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
   .qv-paused svg{width:34px;height:34px;margin-left:6px}
+  .qv-cta{max-width:380px;margin:16px auto 0}
+  .qv-cta .qr-btn{margin:0}
   .qr-card .qv-under{text-align:center;font-size:16px;color:var(--sq-muted);margin:14px auto 0;max-width:520px}
   .qr-card .qv-under b{color:var(--sq-ink)}
 
@@ -391,7 +393,8 @@ document.head.appendChild(s);
         <div class="qv-paused" id="qvpaused"><span><svg viewBox="0 0 24 24" fill="#0d0d0d"><path d="M8 5v14l11-7z"/></svg></span></div>
         <div class="qv-bar"><i id="qvprog"></i></div>
       </div>
-      <p class="qv-under"><b>Catherine recorded this for parents in <span id="qv-pat">your pattern</span><span id="qv-sil"></span>.</b> Under four minutes. Near the end she invites you to a Relationship Clarity Call, and the button to book appears right here when she does.</p>
+      <div class="qv-cta" id="qv-cta"><a class="qr-btn expert" href="#callbox"><span>Speak with an expert about my situation<small>Free 30-minute Clarity Call on Zoom · spouses welcome</small></span></a></div>
+      <p class="qv-under"><b>Catherine recorded this for parents in <span id="qv-pat">your pattern</span><span id="qv-sil"></span>.</b> Under four minutes. Near the end she invites you to a Relationship Clarity Call.</p>
 
       <div class="callbox" id="callbox" hidden>
         <div class="cb-intro" id="cb-intro">
@@ -622,7 +625,7 @@ document.head.appendChild(s);
   let revealed = false, unmuted = false, quiz = null;
 
   function reveal(scroll){
-    if (!revealed){ revealed = true; $('callbox').hidden = false; }
+    if (!revealed){ revealed = true; $('callbox').hidden = false; const c = $('qv-cta'); if (c) c.hidden = true; }
     if (scroll) setTimeout(() => $('callbox').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
   }
   function openSurvey(scroll){
